@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modul Excel Praktis: Finance & HR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Neutral Harmony -->
+    <!-- Application Structure Plan: Menggunakan struktur SPA berbasis Tab. Setiap Level (1-5) dan Tips Belajar menjadi tab navigasi utama. Ini dipilih karena modul ini bersifat referensial; pengguna mungkin ingin langsung melompat ke Level 3 (DATEDIF) tanpa harus scroll melewati Level 1 & 2. Pendekatan ini memecah konten yang padat menjadi bagian-bagian yang mudah dicerna (chunking), meningkatkan usability dan fokus belajar. Konten di dalam setiap tab akan menggunakan 'kartu' (cards) untuk memisahkan 'Skenario', 'Langkah-langkah', dan 'Rumus' agar jelas. -->
+    <!-- Visualization & Content Choices: Report Info (Semua Level) -> Goal (Edukasi & Referensi Cepat) -> Presentation (Konten Tab Dinamis, Kartu Info, Blok Kode) -> Interaction (Klik Tab untuk ganti konten) -> Justification (Memudahkan navigasi non-linear, lebih baik dari scroll panjang) -> Library (Vanilla JS untuk show/hide div, Tailwind untuk styling). Tidak ada visualisasi data (chart) karena kontennya instruksional. Blok `<pre>` akan dipakai untuk rumus agar mudah dibaca dan disalin. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-button.active {
+            border-bottom-color: #2563EB; /* blue-600 */
+            color: #2563EB;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+        
+        <header class="mb-6">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-2">Modul Excel Praktis</h1>
+            <p class="text-lg text-gray-600">Panduan Interaktif untuk Finance & HR (Level 1-5)</p>
+        </header>
+
+        <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-md mb-6" role="alert">
+            <p class="font-bold">⚠️ PENTING: Cek Settingan Laptop</p>
+            <p>Sebelum mulai, cek pemisah rumus di laptop Arda. Coba ketik `=SUM(1,2)`. Jika error, berarti laptopnya pakai **Titik Koma (;)**. Panduan ini menggunakan **Titik Koma (;)**.</p>
+        </div>
+
+        <nav class="mb-6">
+            <div class="border-b border-gray-200">
+                <div class="-mb-px flex flex-wrap" role="tablist" aria-label="Tabs Modul">
+                    <button class="tab-button active text-sm md:text-base font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent px-4 py-3 whitespace-nowrap"
+                            role="tab" aria-selected="true" data-target="#content-level1">Level 1: Otomatisasi Data</button>
+                    <button class="tab-button text-sm md:text-base font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent px-4 py-3 whitespace-nowrap"
+                            role="tab" aria-selected="false" data-target="#content-level2">Level 2: Logika Keputusan</button>
+                    <button class="tab-button text-sm md:text-base font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent px-4 py-3 whitespace-nowrap"
+                            role="tab" aria-selected="false" data-target="#content-level3">Level 3: Merapikan Data</button>
+                    <button class="tab-button text-sm md:text-base font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent px-4 py-3 whitespace-nowrap"
+                            role="tab" aria-selected="false" data-target="#content-level4">Level 4: Rekapitulasi</button>
+                    <button class="tab-button text-sm md:text-base font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent px-4 py-3 whitespace-nowrap"
+                            role="tab" aria-selected="false" data-target="#content-level5">Level 5: Dashboard</button>
+                    <button class="tab-button text-sm md:text-base font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent px-4 py-3 whitespace-nowrap"
+                            role="tab" aria-selected="false" data-target="#content-tips">Tips Belajar</button>
+                </div>
+            </div>
+        </nav>
+
+        <main id="tab-content">
+            <div id="content-level1" role="tabpanel">
+                <h2 class="text-2xl font-semibold mb-4">LEVEL 1: OTOMATISASI DATA (THE MAGIC FORM)</h2>
+                <p class="text-lg text-gray-600 mb-6">Goal: Input Kode/NIK, semua data (Nama, Jabatan, Gaji) muncul otomatis.</p>
+                
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6">
+                    <h3 class="text-xl font-semibold mb-3">Skenario</h3>
+                    <p>Kita punya **Sheet 1 (Database)** isinya data lengkap seluruh karyawan. Kita mau buat **Sheet 2 (Slip Gaji)** yang isinya form kosong. Kita mau pilih NIK aja, sisanya terisi sendiri.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-semibold mb-3">Langkah 1: Membuat Dropdown Menu (Data Validation)</h3>
+                        <p class="mb-4">Supaya Arda tidak perlu ketik manual (menghindari typo).</p>
+                        <ol class="list-decimal list-inside space-y-2">
+                            <li>Buka **Sheet 2 (Slip Gaji)**. Klik sel di mana **NIK** akan diinput.</li>
+                            <li>Klik Tab **Data** di bagian atas > Pilih **Data Validation**.</li>
+                            <li>Di bagian **Allow**, pilih **List**.</li>
+                            <li>Di bagian **Source**, klik tombol panah, lalu pergi ke **Sheet 1 (Database)** dan blok semua kolom NIK.</li>
+                            <li>Klik **OK**.</li>
+                        </ol>
+                        <p class="mt-4 text-sm font-medium text-blue-600">Hasil: Sekarang sel tersebut ada panah kecil ke bawah, isinya daftar NIK.</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-semibold mb-3">Langkah 2: Rumus VLOOKUP + IFERROR</h3>
+                        <p class="mb-2">1. Klik sel **Nama Karyawan**.</p>
+                        <p class="mb-2">2. Masukkan rumus:</p>
+                        <pre class="bg-gray-800 text-white p-3 rounded-md text-sm font-mono whitespace-pre-wrap">=VLOOKUP(Sel_NIK_di_Slip; Blok_Tabel_Database; 2; 0)</pre>
+                        <p class="text-sm italic my-2">Penjelasan: Angka `2` adalah urutan kolom Nama di database. `0` artinya harus persis sama (Exact Match).</p>
+                        
+                        <p class="mb-2 mt-4">3. **Upgrade dengan IFERROR** (Supaya kalau kosong tidak muncul #N/A):</p>
+                        <pre class="bg-gray-800 text-white p-3 rounded-md text-sm font-mono whitespace-pre-wrap">=IFERROR(VLOOKUP(Sel_NIK_di_Slip; Blok_Tabel_Database; 2; 0); "")</pre>
+                        <p class="text-sm italic my-2">Penjelasan: Jika error/kosong, ganti dengan `""` (teks kosong).</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-level2" role="tabpanel" class="hidden">
+                <h2 class="text-2xl font-semibold mb-4">LEVEL 2: LOGIKA PENGAMBILAN KEPUTUSAN (LOGIC GATES)</h2>
+                <p class="text-lg text-gray-600 mb-6">Goal: Excel bisa mikir sendiri untuk menentukan Bonus atau Status Lulus.</p>
+                
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6">
+                    <h3 class="text-xl font-semibold mb-3">Skenario</h3>
+                    <p>Menentukan Bonus Tahunan. Syarat: Jika Penilaian "A", bonus 5 Juta. Jika Penilaian "B", bonus 2 Juta. Sisanya 0.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-semibold mb-3">Langkah 1: Nested IF (IF Bertingkat)</h3>
+                        <p class="mb-4">Rumus: `=IF(Syarat, JikaBenar, JikaSalah)`. Karena syaratnya banyak, kita tumpuk `IF` di dalam `IF`.</p>
+                        <pre class="bg-gray-800 text-white p-3 rounded-md text-sm font-mono whitespace-pre-wrap">=IF(Sel_Nilai="A"; 5000000; IF(Sel_Nilai="B"; 2000000; 0))</pre>
+                        <p class="text-sm italic my-2">Cara baca: Apakah nilai A? Jika ya 5jt. Jika tidak, cek lagi apakah B? Jika ya 2jt. Jika tidak keduanya, 0.</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-semibold mb-3">Langkah 2: Logika AND (Dua Syarat Wajib)</h3>
+                        <p class="mb-4">Skenario: Bonus cair HANYA JIKA **Masa Kerja > 2 Tahun** DAN **Absensi = "Full"**.</p>
+                        <pre class="bg-gray-800 text-white p-3 rounded-md text-sm font-mono whitespace-pre-wrap">=IF(AND(Sel_MasaKerja > 2; Sel_Absen = "Full"); "Dapat Bonus"; "Tidak Dapat")</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-level3" role="tabpanel" class="hidden">
+                <h2 class="text-2xl font-semibold mb-4">LEVEL 3: MERAPIHKAN DATA & TANGGAL (DATA CLEANING)</h2>
+                <p class="text-lg text-gray-600 mb-6">Goal: Mengambil info dari kode yang rumit & hitung umur/masa kerja.</p>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-semibold mb-3">Skenario 1: Ambil Info dari NIK</h3>
+                        <p class="mb-4">Misal NIK: `2023-HRD-001` (2023 = Tahun Masuk, HRD = Divisi)</p>
+                        
+                        <h4 class="font-semibold mb-2">Rumus LEFT (Ambil Kiri):</h4>
+                        <pre class="bg-gray-800 text-white p-3 rounded-md text-sm font-mono whitespace-pre-wrap">=LEFT(Sel_NIK; 4)</pre>
+                        <p class="text-sm italic my-2">Hasil: 2023</p>
+
+                        <h4 class="font-semibold mb-2 mt-4">Rumus MID (Ambil Tengah):</h4>
+                        <pre class="bg-gray-800 text-white p-3 rounded-md text-sm font-mono whitespace-pre-wrap">=MID(Sel_NIK; 6; 3)</pre>
+                        <p class="text-sm italic my-2">Cara baca: Ambil teks dari **urutan ke-6**, ambil sebanyak **3 karakter**.<br>Hasil: HRD</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-semibold mb-3">Skenario 2: Hitung Masa Kerja (DATEDIF)</h3>
+                        <p class="mb-4">Ini rumus "rahasia" Excel untuk menghitung selisih dari **Tanggal Masuk** sampai **Hari Ini**.</p>
+
+                        <h4 class="font-semibold mb-2">Menghitung Tahun:</h4>
+                        <pre class="bg-gray-800 text-white p-3 rounded-md text-sm font-mono whitespace-pre-wrap">=DATEDIF(Sel_Tgl_Masuk; TODAY(); "Y") & " Tahun"</pre>
+
+                        <h4 class="font-semibold mb-2 mt-4">Menghitung Bulan Sisa:</h4>
+                        <pre class="bg-gray-800 text-white p-3 rounded-md text-sm font-mono whitespace-pre-wrap">=DATEDIF(Sel_Tgl_Masuk; TODAY(); "YM") & " Bulan"</pre>
+                        <p class="text-sm italic my-2">Hasil: Misal "3 Tahun" dan "2 Bulan".</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-level4" role="tabpanel" class="hidden">
+                <h2 class="text-2xl font-semibold mb-4">LEVEL 4: LAPORAN REKAPITULASI (SUMIFS)</h2>
+                <p class="text-lg text-gray-600 mb-6">Goal: Menjumlahkan uang berdasarkan kategori tertentu.</p>
+                
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6">
+                    <h3 class="text-xl font-semibold mb-3">Skenario</h3>
+                    <p>Bos minta laporan: "Berapa total uang yang keluar untuk divisi **Marketing** bulan ini?" Data ada ribuan baris campur aduk.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold mb-3">Langkah: Gunakan SUMIFS (Pakai 'S')</h3>
+                    <p class="mb-4">Rumus Dasar: `=SUMIFS(Kolom_Yang_Mau_Dijumlah; Kolom_Kriteria; "Kriteria")`</p>
+                    
+                    <h4 class="font-semibold mb-2">Contoh Praktek:</h4>
+                    <pre class="bg-gray-800 text-white p-3 rounded-md text-sm font-mono whitespace-pre-wrap">=SUMIFS(Kolom_Nominal_Uang; Kolom_Divisi; "Marketing")</pre>
+
+                    <h4 class="font-semibold mb-2 mt-4">Tips Pro:</h4>
+                    <p class="mb-2">Jangan ketik "Marketing" manual di rumus. Arahkan ke sel referensi biar dinamis.</p>
+                    <pre class="bg-gray-800 text-white p-3 rounded-md text-sm font-mono whitespace-pre-wrap">=SUMIFS(Kolom_Nominal_Uang; Kolom_Divisi; Sel_Judul_Marketing)</pre>
+                </div>
+            </div>
+
+            <div id="content-level5" role="tabpanel" class="hidden">
+                <h2 class="text-2xl font-semibold mb-4">LEVEL 5: DASHBOARD ANALISA (PIVOT TABLE)</h2>
+                <p class="text-lg text-gray-600 mb-6">Goal: Membuat laporan canggih tanpa rumus sama sekali.</p>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-semibold mb-3">Langkah 1 & 2: Persiapan dan Drag & Drop</h3>
+                        <ol class="list-decimal list-inside space-y-2 mb-4">
+                            <li>Blok seluruh tabel data (yang ada judul kolomnya).</li>
+                            <li>Klik menu **Insert** > **PivotTable**.</li>
+                            <li>Pilih **New Worksheet** > OK.</li>
+                            <li>Di panel kanan, tarik **Nama Divisi** ke kotak **ROWS** (Baris).</li>
+                            <li>Tarik **Nominal Gaji** ke kotak **VALUES** (Nilai).</li>
+                        </ol>
+                        <p class="mt-4 text-sm font-medium text-blue-600">Simsalabim! Tabel langsung jadi rekap total gaji per divisi.</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-semibold mb-3">Langkah 3: Menambah Slicer (Tombol Keren)</h3>
+                        <ol class="list-decimal list-inside space-y-2">
+                            <li>Klik tabel Pivot yang baru jadi.</li>
+                            <li>Klik menu **PivotTable Analyze** di atas.</li>
+                            <li>Klik **Insert Slicer**.</li>
+                            <li>Pilih (misalnya) **Lokasi Cabang**.</li>
+                            <li>Akan muncul tombol-tombol. Coba klik "Jakarta", maka tabel otomatis berubah datanya khusus Jakarta.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-tips" role="tabpanel" class="hidden">
+                <h2 class="text-2xl font-semibold mb-4">TIPS BELAJAR</h2>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 space-y-4">
+                    <div class="p-4 bg-blue-50 border border-blue-200 rounded-md">
+                        <h3 class="font-bold text-blue-800">1. Jangan Dihafal</h3>
+                        <p>Jangan hafal rumusnya huruf per huruf, tapi **pahami pola warnanya**. Saat ngetik rumus, Excel kasih warna beda untuk tiap sel yang diklik.</p>
+                    </div>
+                    <div class="p-4 bg-blue-50 border border-blue-200 rounded-md">
+                        <h3 class="font-bold text-blue-800">2. F4 (Kunci)</h3>
+                        <p>Saat VLOOKUP, ingatkan untuk tekan **F4** di keyboard saat memblok tabel database supaya muncul tanda dolar ($). Ini sering banget bikin error kalau lupa.</p>
+                    </div>
+                    <div class="p-4 bg-blue-50 border border-blue-200 rounded-md">
+                        <h3 class="font-bold text-blue-800">3. Sabar</h3>
+                        <p>Level 2 (Logika IF) biasanya paling bikin pusing. Gunakan analogi kehidupan sehari-hari (Kalau hujan bawa payung, kalau nggak ya nggak bawa).</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tabs = document.querySelectorAll('.tab-button');
+            const tabPanels = document.querySelectorAll('[role="tabpanel"]');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function () {
+                    const targetPanelId = tab.getAttribute('data-target');
+
+                    tabs.forEach(t => {
+                        t.classList.remove('active');
+                        t.setAttribute('aria-selected', 'false');
+                    });
+
+                    tab.classList.add('active');
+                    tab.setAttribute('aria-selected', 'true');
+
+                    tabPanels.forEach(panel => {
+                        if (panel.id === targetPanelId.substring(1)) {
+                            panel.classList.remove('hidden');
+                        } else {
+                            panel.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
